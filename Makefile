@@ -14,7 +14,7 @@ test:
 	sh tests/test_cli.sh
 
 lint:
-	sh -n nicemcu-diag/nicemcu-diag tests/test_cli.sh
+	sh -n nicemcu-diag/nicemcu-diag scripts/install_and_verify.sh tests/test_cli.sh
 
 install:
 	install -D -m 0755 nicemcu-diag/nicemcu-diag $(DESTDIR)$(PREFIX)/bin/nicemcu-diag

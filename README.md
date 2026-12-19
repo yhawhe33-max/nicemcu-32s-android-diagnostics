@@ -72,6 +72,39 @@ Con Arduino IDE 2.x instala `esp32 by Espressif Systems 3.x`, selecciona `ESP32 
 
 La configuración reproducible está en [`platformio.ini`](platformio.ini) y [`firmware/BoardConfig.h`](firmware/BoardConfig.h). El firmware BLE de esta primera entrega usa la radio BLE y no dibuja todavía la interfaz TFT; estos pines quedan documentados para la siguiente integración de pantalla/táctil.
 
+## Interfaz gráfica TFT
+
+`firmware/nicemcu_tft_ui.ino` es una interfaz mínima de diagnóstico para la DEV2.0. Inicializa la ST7789 por SPI con MOSI=13, SCLK=14, CS=15 y DC=12 a 24 MHz; inicializa el CST816D por I²C con SDA=33, SCL=32, INT=36 y dirección `0x15`; enciende la retroiluminación por PWM en GPIO25 a 400 Hz. Muestra el estado de la pantalla, el estado del bus táctil y las coordenadas X/Y en tiempo real. No envía comandos a Android.
+
+El ejemplo usa [Arduino_GFX Library for Arduino](https://github.com/moononournation/Arduino_GFX) y Arduino-ESP32 3.x. La dependencia está declarada en `platformio.ini`:
+
+```sh
+pio run -e nicemcu-32s-dev20 --target clean
+pio run -e nicemcu-32s-dev20
+pio run -e nicemcu-32s-dev20 -t upload
+pio device monitor -b 115200
+```
+
+El controlador CST816D se consulta cada 50 ms. El registro de contacto empieza en `0x02`; el ejemplo interpreta el número de dedos, X e Y y limita los valores a 240×320. Si tu revisión de pantalla tiene otra orientación, cambia `gfx->setRotation(0)` y valida los ejes antes de usar gestos.
+
+## Instalación automática y verificación ADB
+
+Desde la raíz del repositorio, el siguiente script instala el paquete local y ejecuta consultas de solo lectura:
+
+```sh
+chmod +x scripts/install_and_verify.sh
+scripts/install_and_verify.sh
+```
+
+Opcionalmente puede seleccionarse un paquete o un dispositivo concreto:
+
+```sh
+scripts/install_and_verify.sh --package ./dist/nicemcu-diag_1.0.0_all.deb
+scripts/install_and_verify.sh --serial ABC123456
+```
+
+El script requiere Debian/Ubuntu, `sudo` para la instalación si no se ejecuta como root, y `adb` en el `PATH`. Pide autorización USB en el teléfono si aparece el diálogo correspondiente. Verifica `adb devices`, `adb get-state`, cuatro propiedades fijas mediante `getprop` y las últimas 40 líneas de `logcat`; no desbloquea, reinicia, flashea, instala APKs ni acepta comandos arbitrarios.
+
 ## Fuentes de hardware
 
 - [Repositorio oficial NiceMCU-32S-DEV_2.8IPS](https://github.com/NiceMCU-01/NiceMCU-32S-DEV_2.8IPS)
