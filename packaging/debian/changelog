@@ -1,0 +1,5 @@
+nicemcu-diag (1.0.0-1) stable; urgency=low
+
+  * Initial safe read-only Android diagnostics package.
+
+ -- NiceMCU Diagnostics Maintainers <maintainers@example.invalid>  Fri, 19 Dec 2026 00:00:00 +0000

@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+VERSION=1.0.0
+usage() {
+  cat <<USAGE
+Usage: nicemcu-diag <command>
+
+Read-only Android diagnostics:
+  adb-state       Show ADB connection state and detected devices
+  adb-properties  Show selected read-only Android properties
+  adb-log         Dump the current Android log buffer (optional --lines N)
+  fastboot-state  Show fastboot devices and bootloader variables
+  report          Collect a timestamped diagnostic report in stdout
+  version         Show tool version
+  help            Show this help
+
+This tool never unlocks, flashes, reboots, installs APKs, or executes arbitrary shell commands.
+USAGE
+}
+need() { command -v "$1" >/dev/null 2>&1 || { printf '%s\n' "Missing dependency: $1" >&2; exit 3; }; }
+adb_state() { need adb; printf '%s\n' '== adb devices =='; adb devices -l; printf '%s\n' '== adb get-state =='; adb get-state 2>&1 || true; }
+adb_properties() { need adb; printf '%s\n' '== selected read-only properties =='; adb shell getprop ro.product.manufacturer; adb shell getprop ro.product.model; adb shell getprop ro.build.version.release; adb shell getprop ro.boot.verifiedbootstate; adb shell getprop ro.boot.flash.locked; }
+adb_log() {
+  need adb; lines=200
+  if [ "${1:-}" = "--lines" ]; then [ "${2:-}" ] || { usage >&2; exit 2; }; case $2 in *[!0-9]*|'') usage >&2; exit 2;; esac; lines=$2
+  elif [ "${1:-}" ]; then usage >&2; exit 2; fi
+  adb logcat -d -t "$lines"
+}
+fastboot_state() { need fastboot; printf '%s\n' '== fastboot devices =='; fastboot devices; printf '%s\n' '== fastboot getvar (read-only) =='; fastboot getvar product 2>&1 || true; fastboot getvar unlocked 2>&1 || true; fastboot getvar secure 2>&1 || true; }
+report() { printf 'nicemcu-diag %s\n' "$VERSION"; printf 'UTC=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"; adb_state; adb_properties; fastboot_state; }
+case "${1:-help}" in
+  adb-state) [ "$#" -eq 1 ] || { usage >&2; exit 2; }; adb_state;;
+  adb-properties) [ "$#" -eq 1 ] || { usage >&2; exit 2; }; adb_properties;;
+  adb-log) shift; adb_log "$@";;
+  fastboot-state) [ "$#" -eq 1 ] || { usage >&2; exit 2; }; fastboot_state;;
+  report) [ "$#" -eq 1 ] || { usage >&2; exit 2; }; report;;
+  version) [ "$#" -eq 1 ] || { usage >&2; exit 2; }; printf '%s\n' "$VERSION";;
+  help|-h|--help) [ "$#" -le 1 ] || { usage >&2; exit 2; }; usage;;
+  *) printf 'Unknown command: %s\n' "$1" >&2; usage >&2; exit 2;;
+esac

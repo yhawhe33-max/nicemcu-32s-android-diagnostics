@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+%:
+dh $@
+
+override_dh_auto_build:
+:
+
+override_dh_auto_install:
+install -D -m 0755 nicemcu-diag/nicemcu-diag debian/nicemcu-diag/usr/bin/nicemcu-diag
+install -D -m 0644 README.md debian/nicemcu-diag/usr/share/doc/nicemcu-diag/README.md

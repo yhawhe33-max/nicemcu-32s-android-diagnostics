@@ -1,0 +1,13 @@
+Source: nicemcu-diag
+Section: utils
+Priority: optional
+Maintainer: NiceMCU Diagnostics Maintainers <maintainers@example.invalid>
+Version: 1.0.0-1
+Standards-Version: 4.6.2
+Package: nicemcu-diag
+Architecture: all
+Depends: adb, fastboot, coreutils
+Description: read-only Android diagnostics for NiceMCU projects
+ Safe command-line diagnostics for ADB and fastboot state, selected properties,
+ logs, and bootloader variables. It does not unlock, flash, reboot, or execute
+ an Android shell.
