@@ -111,6 +111,18 @@ scripts/install_and_verify.sh --serial ABC123456
 
 El script requiere Debian/Ubuntu, `sudo` para la instalación si no se ejecuta como root, y `adb` en el `PATH`. Pide autorización USB en el teléfono si aparece el diálogo correspondiente. Verifica `adb devices`, `adb get-state`, cuatro propiedades fijas mediante `getprop` y las últimas 40 líneas de `logcat`; no desbloquea, reinicia, flashea, instala APKs ni acepta comandos arbitrarios.
 
+## Panel Tkinter
+
+Para ejecutar el flujo mediante una interfaz gráfica instala Python 3 y Tkinter (`sudo apt install python3 python3-tk adb` en Debian/Ubuntu) y ejecuta:
+
+```sh
+python3 tools/nicemcu_diag_panel.py
+# o
+make panel
+```
+
+El panel permite elegir el `.deb`, introducir opcionalmente el serial ADB y ejecutar `Instalar y verificar`, `ADB devices`, `Estado ADB`, `Propiedades` y `Logcat`. Cada operación se lanza con una lista de argumentos, sin `shell=True`; el serial se valida contra una lista segura de caracteres y no existe un campo para comandos arbitrarios. La instalación puede solicitar autorización de `sudo` según la configuración gráfica del sistema.
+
 ## Fuentes de hardware
 
 - [Repositorio oficial NiceMCU-32S-DEV_2.8IPS](https://github.com/NiceMCU-01/NiceMCU-32S-DEV_2.8IPS)

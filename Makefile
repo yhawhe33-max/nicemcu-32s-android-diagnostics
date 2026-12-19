@@ -3,7 +3,7 @@ DESTDIR ?=
 VERSION ?= 1.0.0
 DEB_BUILD_DIR := build/debroot
 DEB := dist/nicemcu-diag_$(VERSION)_all.deb
-.PHONY: all build test lint install package-deb clean
+.PHONY: all build test lint install package-deb panel clean
 
 all: build
 
@@ -29,6 +29,9 @@ package-deb: build
 	chmod 0755 $(DEB_BUILD_DIR)/usr/bin/nicemcu-diag
 	mkdir -p dist
 	dpkg-deb --build $(DEB_BUILD_DIR) $(DEB)
+
+panel:
+	python3 tools/nicemcu_diag_panel.py
 
 clean:
 	rm -rf build dist
