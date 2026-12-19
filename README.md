@@ -87,6 +87,12 @@ pio device monitor -b 115200
 
 El controlador CST816D se consulta cada 50 ms. El registro de contacto empieza en `0x02`; el ejemplo interpreta el número de dedos, X e Y y limita los valores a 240×320. Si tu revisión de pantalla tiene otra orientación, cambia `gfx->setRotation(0)` y valida los ejes antes de usar gestos.
 
+### Calibración automática
+
+En el primer arranque, o cuando se mantiene pulsado **BOOT** durante el arranque del firmware, aparece un asistente de cuatro puntos en las esquinas de la pantalla. Toca cada objetivo y suéltalo. El firmware toma varias muestras del CST816D, calcula los límites X/Y, los guarda en NVS bajo `touchcal` y remapea las coordenadas a 0..239 y 0..319. Los arranques siguientes reutilizan esos valores sin repetir el asistente.
+
+Si el asistente no recibe una pulsación en 15 segundos, conserva los límites por defecto y muestra `CAL: DEFAULT/ERROR`. Repite el proceso manteniendo BOOT pulsado mientras reinicias la placa. El monitor serie a 115200 muestra los límites calculados, por ejemplo `CALIBRATION xmin=... xmax=... ymin=... ymax=...`.
+
 ## Instalación automática y verificación ADB
 
 Desde la raíz del repositorio, el siguiente script instala el paquete local y ejecuta consultas de solo lectura:
